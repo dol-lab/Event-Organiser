@@ -301,6 +301,11 @@ function eventorganiser_public_fullcalendar() {
  *@ignore
 */
 function eventorganiser_admin_calendar() {
+		// The admin calendar page requires edit_events; its feed must too.
+		if ( ! current_user_can( 'edit_events' ) ) {
+			wp_send_json_error( null, 403 );
+		}
+
 		//request
 		$request = array(
 			'event_end_after'=>$_GET['start'],
@@ -738,6 +743,9 @@ function eventorganiser_search_venues() {
  *@ignore
 */
 function eventorganiser_admin_cal_time_format(){
+	if ( ! current_user_can( 'edit_events' ) ) {
+		wp_die( -1, 403 );
+	}
 	$is24 = (  $_POST['is24'] == 'false' ? 1: 0 );
 	$user =wp_get_current_user();
 	$is12hour = update_user_meta($user->ID,'eofc_time_format',$is24);
