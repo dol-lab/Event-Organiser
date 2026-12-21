@@ -4,7 +4,7 @@ Donate link: http://www.wp-event-organiser.com/donate
 Tags: events, event, event categories, event organizer, events calendar, event management, ical, locations, google map, OpenStreetMap, widget, venues, maps, gigs, shows,
 Requires at least: 3.8.0
 Tested up to: 7.1.3
-Stable tag: 3.12.13
+Stable tag: 3.12.14
 License: GPLv3
 
 Create and maintain events, including complex reoccurring patterns, venue management (with Google Maps or OpenStreetMap), calendars and customisable event lists
@@ -221,6 +221,12 @@ More information on shortcodes is [available here](http://wp-event-organiser.com
 8. Events list (using TwentySixteen)
 
 == Changelog ==
+
+= 3.12.14 - 18th December 2026 =
+* Change: Author email is no longer present by default in the public iCAL Fed. 
+* Bugfix: Prevent unprivileged logged-in users from retrieving events via the ajax endpoints 
+* Bugfix: Prevent private events without authors being displayed to logged-out users
+* Bugfix: Validate post_status filter in event list shortcode, and enforce post type.
 
 = 3.12.13 - 12th December 2026 =
 * Bugfix: Event list shortcode cannot be configured to show draft/pending events or private events without perm readable

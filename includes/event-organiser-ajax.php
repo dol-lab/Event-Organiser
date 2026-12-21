@@ -62,8 +62,11 @@ function eventorganiser_public_fullcalendar() {
 		'numberposts' => -1,
 		'group_events_by' => '',
 		'showpastevents' => true,
+		// 'readable' when the user is logged out returns private events with the author '0'.
+		// An event shouldn't ever have the author '0', but just in case, we will exclude those events
+		// from the public calendar.
 		'perm' => 'readable',
-		'post_status' => array( 'publish', 'private' )
+		'post_status' => current_user_can( 'read_private_events' ) ? array( 'publish', 'private' ) : 'publish',
 	);
 
 	//Retrieve events
@@ -301,6 +304,10 @@ function eventorganiser_public_fullcalendar() {
  *@ignore
 */
 function eventorganiser_admin_calendar() {
+		if ( ! current_user_can( 'edit_events' ) ) {
+			wp_send_json_error( array( 'message' => __( 'You do not have permission to access this.', 'eventorganiser' ) ), 403 );
+		}
+
 		//request
 		$request = array(
 			'event_end_after'=>$_GET['start'],
@@ -701,6 +708,10 @@ function eventorganiser_widget_agenda() {
  *@ignore
 */
 function eventorganiser_search_venues() {
+
+	if ( ! current_user_can( 'edit_events' ) && ! current_user_can( 'manage_venues' ) ) {
+		wp_send_json_error( array( 'message' => __( 'You do not have permission to access this.', 'eventorganiser' ) ), 403 );
+	}
 
 	// Query the venues with the given term
 	$value  = stripslashes( trim( $_GET['term'] ) );

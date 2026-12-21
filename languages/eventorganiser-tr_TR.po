@@ -2,7 +2,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: \n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-12 12:05+0000\n"
+"POT-Creation-Date: 2026-12-18 22:23+0000\n"
 "PO-Revision-Date: 2017-04-16T22:55:14+00:00\n"
 "Last-Translator: \n"
 "Language-Team: \n"
@@ -110,11 +110,11 @@ msgstr "Etkinlik mekanı"
 msgid "All Venues"
 msgstr "Tüm Mekanlar"
 
-#: classes/class-eo-calendar-widget.php:298
+#: classes/class-eo-calendar-widget.php:301
 msgid "Previous month"
 msgstr "Önceki ay"
 
-#: classes/class-eo-calendar-widget.php:301
+#: classes/class-eo-calendar-widget.php:304
 msgid "Next month"
 msgstr "Gelecek ay"
 
@@ -376,7 +376,7 @@ msgstr ""
 msgid "Event Title"
 msgstr ""
 
-#: event-organiser-calendar.php:286 includes/event-organiser-ajax.php:402
+#: event-organiser-calendar.php:286 includes/event-organiser-ajax.php:409
 msgid "Where"
 msgstr ""
 
@@ -1183,50 +1183,50 @@ msgstr ""
 msgid "Dismiss this notice"
 msgstr "Bu notu gözardı edin"
 
-#: includes/class-eo-ical-parser.php:198
+#: includes/class-eo-ical-parser.php:213
 msgid "There was an error detecting iCal source."
 msgstr ""
 
-#: includes/class-eo-ical-parser.php:206
+#: includes/class-eo-ical-parser.php:221
 msgid "Unable to read iCal file"
 msgstr ""
 
-#: includes/class-eo-ical-parser.php:213
+#: includes/class-eo-ical-parser.php:228
 msgid "Feed not found"
 msgstr ""
 
-#: includes/class-eo-ical-parser.php:284
+#: includes/class-eo-ical-parser.php:299
 #, php-format
 msgid "There was an error fetching the feed. Response code: %s."
 msgstr ""
 
-#: includes/class-eo-ical-parser.php:304
+#: includes/class-eo-ical-parser.php:319
 msgid "There was an error opening the ICAL file."
 msgstr ""
 
-#: includes/class-eo-ical-parser.php:436
+#: includes/class-eo-ical-parser.php:451
 #, php-format
 msgid ""
 "Feed contains an indefinitely recurring event. This event will recurr until "
 "%s."
 msgstr ""
 
-#: includes/class-eo-ical-parser.php:565 includes/class-eo-ical-parser.php:590
+#: includes/class-eo-ical-parser.php:580 includes/class-eo-ical-parser.php:605
 #, php-format
 msgid "[Lines %1$d-%2$d]"
 msgstr ""
 
-#: includes/class-eo-ical-parser.php:572 includes/class-eo-ical-parser.php:597
+#: includes/class-eo-ical-parser.php:587 includes/class-eo-ical-parser.php:612
 #, php-format
 msgid "[Line %1$d]"
 msgstr ""
 
-#: includes/class-eo-ical-parser.php:1071
+#: includes/class-eo-ical-parser.php:1086
 #, php-format
 msgid "Invalid date \"%s\". Date expected in YYYYMMDD format."
 msgstr ""
 
-#: includes/class-eo-ical-parser.php:1109
+#: includes/class-eo-ical-parser.php:1124
 #, php-format
 msgid ""
 "Invalid datetime \"%s\". Date expected in YYYYMMDDTHHiissZ or "
@@ -1330,72 +1330,76 @@ msgstr ""
 msgid "%d categories were created"
 msgstr ""
 
-#: includes/event-organiser-ajax.php:341
+#: includes/event-organiser-ajax.php:308 includes/event-organiser-ajax.php:713
+msgid "You do not have permission to access this."
+msgstr ""
+
+#: includes/event-organiser-ajax.php:348
 msgid "Protected"
 msgstr ""
 
-#: includes/event-organiser-ajax.php:343
+#: includes/event-organiser-ajax.php:350
 msgid "Private"
 msgstr ""
 
-#: includes/event-organiser-ajax.php:345
+#: includes/event-organiser-ajax.php:352
 msgid "Draft"
 msgstr ""
 
-#: includes/event-organiser-ajax.php:385
+#: includes/event-organiser-ajax.php:392
 msgid "Start"
 msgstr "Başlangıç"
 
-#: includes/event-organiser-ajax.php:386
+#: includes/event-organiser-ajax.php:393
 msgid "End"
 msgstr ""
 
-#: includes/event-organiser-ajax.php:389
+#: includes/event-organiser-ajax.php:396
 msgid "Organiser:"
 msgstr ""
 
-#: includes/event-organiser-ajax.php:428
+#: includes/event-organiser-ajax.php:435
 msgid "This event recurs"
 msgstr "Bu etkinlik tekrarlanır"
 
-#: includes/event-organiser-ajax.php:439 includes/event-organiser-cpt.php:230
+#: includes/event-organiser-ajax.php:446 includes/event-organiser-cpt.php:230
 msgid "Edit Event"
 msgstr ""
 
-#: includes/event-organiser-ajax.php:440
+#: includes/event-organiser-ajax.php:447
 #, php-format
 msgid "Edit Event: %s"
 msgstr ""
 
-#: includes/event-organiser-ajax.php:462
+#: includes/event-organiser-ajax.php:469
 msgid "Delete this occurrence"
 msgstr ""
 
-#: includes/event-organiser-ajax.php:468
+#: includes/event-organiser-ajax.php:475
 msgid "Delete this event"
 msgstr ""
 
-#: includes/event-organiser-ajax.php:486
+#: includes/event-organiser-ajax.php:493
 msgid "Break this series"
 msgstr ""
 
-#: includes/event-organiser-ajax.php:763
+#: includes/event-organiser-ajax.php:774
 msgid "Event not found"
 msgstr ""
 
-#: includes/event-organiser-ajax.php:771
+#: includes/event-organiser-ajax.php:782
 msgid "Events are not editable via the admin calendar"
 msgstr ""
 
-#: includes/event-organiser-ajax.php:777
+#: includes/event-organiser-ajax.php:788
 msgid "Are you sure you want to do this?"
 msgstr ""
 
-#: includes/event-organiser-ajax.php:784
+#: includes/event-organiser-ajax.php:795
 msgid "You do not have permission to edit this event"
 msgstr ""
 
-#: includes/event-organiser-ajax.php:800
+#: includes/event-organiser-ajax.php:811
 #, php-format
 msgid "Event not created: %s"
 msgstr ""
