@@ -16,7 +16,7 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 
 		public $public_url;
 
-		public $api_url = 'http://wp-event-organiser.com';
+		public $api_url = 'https://wp-event-organiser.com';
 
 		public $id;
 
@@ -160,18 +160,19 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 
 		public function is_valid( $key ) {
 
-			$key = strtoupper( str_replace( '-', '', $key ) );
-			$local_key = get_site_option( $this->id . '_plm_local_key' );
+			$key          = strtoupper( str_replace( '-', '', $key ) );
+			$local_key    = get_site_option( $this->id . '_plm_local_key' );
+			$last_checked = 0;
 
 			//Token depends on key being checked to instantly invalidate the local period when key is changed.
 			$server = array_merge( array( 'SERVER_NAME' => false, 'SERVER_ADDR' => false ), $_SERVER );
 			$token = wp_hash( $key . '|' . $server['SERVER_NAME'] . '|' . $server['SERVER_ADDR'] . '|' . $this->slug );
 
-			if ( $local_key ) {
-				$response = maybe_unserialize( $local_key['response'] );
+			if ( isset( $local_key['response'] ) ) {
+				$response = (array) self::safe_unserialize( $local_key['response'] );
 				$this->key_data = $response;
 
-				if ( $token == $response['token'] ) {
+				if ( isset( $response['token'], $response['valid'] ) && $token === $response['token'] ) {
 
 					$last_checked = isset( $response['date_checked'] ) ? intval( $response['date_checked'] ) : 0;
 					$expires = $last_checked + 24 * 24 * 60 * 60;
@@ -179,7 +180,7 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 					if ( 'TRUE' == $response['valid'] &&  ( time() < $expires ) ) {
 						//Local key is still valid
 						return true;
-					} elseif ( 'license-expired' == $response['reason'] ) {
+					} elseif ( isset( $response['reason'] ) && 'license-expired' === $response['reason'] ) {
 						return new WP_Error( 'license-expired' );
 					}
 
@@ -223,7 +224,7 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 				),
 			));
 
-			$body = (array) json_decode( wp_remote_retrieve_body( $resp ) );
+			$body = 200 === wp_remote_retrieve_response_code( $resp ) ? (array) json_decode( wp_remote_retrieve_body( $resp ) ) : array();
 
 			if ( ! $body || ! isset( $body['response'] ) ) {
 				//No response or error
@@ -236,18 +237,18 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 				return new WP_Error( 'invalid-response' );
 			}
 
-			$response = maybe_unserialize( $body['response'] );
+			$response = (array) self::safe_unserialize( $body['response'] );
 
-			update_option( $this->id . '_plm_local_key', $body );
-
-			if ( $token != $response['token'] ) {
+			if ( ! isset( $response['token'], $response['valid'] ) || $token !== $response['token'] ) {
 				return new WP_Error( 'invalid-token' );
 			}
+
+			update_option( $this->id . '_plm_local_key', $body );
 
 			if ( 'TRUE' == $response['valid'] ) {
 				$is_valid = true;
 			} else {
-				$is_valid = new WP_Error( $response['reason'] );
+				$is_valid = new WP_Error( isset( $response['reason'] ) ? $response['reason'] : 'invalid-response' );
 			}
 
 			set_transient( $this->id . '_check_lock', $key, 15 * 20 );
@@ -435,7 +436,9 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 			$plugin_info = $this->get_remote_plugin_info( 'plugin_info' );
 
 			// If a newer version is available, add the update
-			if ( $plugin_info && version_compare( $this->get_current_version(), $plugin_info->new_version, '<' ) ) {
+			if ( ! empty( $plugin_info->new_version ) && is_string( $plugin_info->new_version )
+				&& version_compare( $this->get_current_version(), $plugin_info->new_version, '<' )
+				&& $this->is_allowed_package_url( isset( $plugin_info->download_link ) ? $plugin_info->download_link : '' ) ) {
 
 				$obj = new stdClass();
 				$obj->slug        = basename( $this->slug, '.php' );
@@ -468,6 +471,41 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 
 
 		/**
+		 * Unserialize a response of the update server without instantiating classes.
+		 *
+		 * The server is reached over the network, so its answer is untrusted input: only plain
+		 * data (and stdClass, which the API uses) may come back, never a class whose magic
+		 * methods would run here.
+		 *
+		 * @param mixed $data The raw response body.
+		 * @return mixed
+		 */
+		protected static function safe_unserialize( $data ) {
+			if ( is_string( $data ) && is_serialized( $data ) ) {
+				return @unserialize( trim( $data ), array( 'allowed_classes' => array( 'stdClass' ) ) );
+			}
+			return $data;
+		}
+
+		/**
+		 * Whether an update package may be downloaded from this URL.
+		 *
+		 * The package location comes from the response, so it must stay on the API host and
+		 * must not downgrade to plain HTTP.
+		 *
+		 * @param string $url The download link the server returned.
+		 * @return bool
+		 */
+		protected function is_allowed_package_url( $url ) {
+			$parts = is_string( $url ) ? wp_parse_url( $url ) : false;
+			return isset( $parts['scheme'], $parts['host'] )
+				&& 'https' === $parts['scheme']
+				&& ! isset( $parts['user'] )
+				&& ( ! isset( $parts['port'] ) || 443 === $parts['port'] )
+				&& 0 === strcasecmp( $parts['host'], (string) wp_parse_url( $this->api_url, PHP_URL_HOST ) );
+		}
+
+		/**
 		 * Return remote data
 		 * Store in transient for 12 hours for performance
 		 *
@@ -492,9 +530,15 @@ if ( ! class_exists( 'EO_Extension' ) ) {
 				),
 			));
 
-			if ( ! is_wp_error( $request ) || wp_remote_retrieve_response_code( $request ) === 200 ) {
+			if ( ! is_wp_error( $request ) && wp_remote_retrieve_response_code( $request ) === 200 ) {
 				//If its the plug-in object, unserialize and store for 12 hours.
-				$plugin_obj = ( 'plugin_info' == $action ? unserialize( $request['body'] ) : $request['body'] );
+				$plugin_obj = ( 'plugin_info' == $action ? self::safe_unserialize( wp_remote_retrieve_body( $request ) ) : wp_remote_retrieve_body( $request ) );
+
+				if ( 'plugin_info' == $action && ! ( $plugin_obj instanceof stdClass ) ) {
+					//Don't try again for 5 minutes
+					set_site_transient( $key, '', 5 * 60 );
+					return false;
+				}
 
 				if ( $this->name && empty( $plugin_obj->name ) ) {
 					$plugin_array = (array) $plugin_obj;

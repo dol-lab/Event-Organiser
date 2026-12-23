@@ -230,6 +230,7 @@ eventorganiser.versionCompare = function(left, right) {
 		calendar.fullCalendar('option', 'timeFormat', format);
 		$.post(ajaxurl, {
 			action: 'eofc-format-time',
+			_wpnonce: EO_Ajax.edit_nonce,
 			is24: $('#eofc_time_format').is(":checked")
 		});
 	});

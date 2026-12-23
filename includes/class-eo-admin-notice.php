@@ -161,6 +161,11 @@ class EO_Admin_Notice_Handler {
 			}
 		}
 
+		// Dismissed notices are stored site-wide, so only an administrator may dismiss them.
+		if ( ! current_user_can( 'manage_options' ) ) {
+			return;
+		}
+
 		self::dismiss_notice( $notice );
 
 		if ( defined( 'DOING_AJAX' ) && DOING_AJAX ) {

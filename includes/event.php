@@ -363,11 +363,25 @@ function _eventorganiser_insert_occurrences( $post_id, $event_data ) {
 	$current_occurrences = eo_get_the_occurrences( $post_id );
 	$current_occurrences = $current_occurrences ? $current_occurrences : array();
 
-	$delete   = array_udiff( $current_occurrences, $occurrences, '_eventorganiser_compare_dates' );
-	$insert   = array_udiff( $occurrences, $current_occurrences, '_eventorganiser_compare_dates' );
-	$update   = array_uintersect( $occurrences, $current_occurrences, '_eventorganiser_compare_dates' );
-	$update_2 = array_uintersect( $current_occurrences, $update, '_eventorganiser_compare_dates' );
-	$keys     = array_keys( $update_2 );
+	// Match each ID once, by day. Parallel date intersections shift later IDs when a day repeats.
+	$by_day = array();
+	foreach ( $current_occurrences as $id => $date ) {
+		$by_day[ $date->format( 'Y-m-d' ) ][] = $id;
+	}
+
+	$delete = $current_occurrences;
+	$insert = array();
+	$update = array();
+	foreach ( $occurrences as $counter => $date ) {
+		$day = $date->format( 'Y-m-d' );
+		if ( empty( $by_day[ $day ] ) ) {
+			$insert[ $counter ] = $date;
+			continue;
+		}
+		$id            = array_shift( $by_day[ $day ] );
+		$update[ $id ] = $date;
+		unset( $delete[ $id ] );
+	}
 
 	if ( $delete ) {
 		$delete_occurrence_ids = array_keys( $delete );
@@ -378,8 +392,6 @@ function _eventorganiser_insert_occurrences( $post_id, $event_data ) {
 	$occurrence_array = array();
 
 	if ( $update ) {
-		$update = array_combine( $keys, $update );
-
 		foreach ( $update as $occurrence_id => $occurrence ) {
 
 			$occurrence_end = clone $occurrence;

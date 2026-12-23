@@ -749,10 +749,13 @@ function eventorganiser_search_venues() {
  *@ignore
 */
 function eventorganiser_admin_cal_time_format(){
+	if ( ! current_user_can( 'edit_events' ) || ! check_ajax_referer( 'edit_events', false, false ) ) {
+		wp_die( -1, 403 );
+	}
 	$is24 = (  $_POST['is24'] == 'false' ? 1: 0 );
 	$user =wp_get_current_user();
 	$is12hour = update_user_meta($user->ID,'eofc_time_format',$is24);
-	exit();
+	wp_die();
 }
 
 /**
